@@ -27,7 +27,8 @@ Inputs (REVISION_SPEC_v2 section 3.3; DECISIONS_round3 sections A/B; all public,
   * All cycle counts are normalized to a 3 GHz clock (T = cycles / 3e9), as the original Methods did.
 Assumptions (stated as such in the captions):
   * link rate 1 Gb/s, no framing overhead; the AEAD message C2 = 1 B payload + 12 B nonce + 16 B tag = 29 B;
-  * AES-128-GCM on one 16-byte block: 0.25 us per side with AES-NI (two sides on the critical path);
+  * AES-256-GCM on one 16-byte block: 0.25 us per side with AES-NI (two sides on the critical path); the
+    manuscript specified AES-128-GCM until 2026-11-23, with the same assumed value (see timing/timing_model.py);
   * local operations after storage start (basis change, Bell measurement, Pauli correction) 0.1 us;
     pair preparation precedes the time origin of tau_m (storage start) and is not part of T_fixed;
   * v_fiber = 2e5 km/s = 0.2 km/us; one-way geometry d/v on Bob's memory with an already established shared pair,

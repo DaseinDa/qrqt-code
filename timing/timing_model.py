@@ -81,7 +81,9 @@ LATENCY_MODELS = {
     "B_avx2":     ("single-core AVX2 / AES-NI, 3 GHz",            lambda s: s[5] / CLOCK_HZ * 1e6, 0.25),
     "C_portable": ("single-core portable C, 3 GHz",               lambda s: s[6] / CLOCK_HZ * 1e6, 1.0),
 }
-# AEAD (AES-128-GCM) on a 1-byte payload, 12-byte nonce, 16-byte tag, per side:
+# AEAD on a 1-byte payload, 12-byte nonce, 16-byte tag, per side. The protocol specifies AES-256-GCM since 2026-11-23
+# (AES-128-GCM before); the assumed value below is kept. Its basis is a benchmark with a 128-bit key; on the authors'
+# hardware the two key sizes differ by 0.004-0.006 us per side in the native build (measurement/results/SUMMARY_r1.md).
 #   Linux-kernel tcrypt benchmark of aesni AES-GCM (LKML, Jan 2021, Icelake desktop, turbo off):
 #   128-bit key, 16-byte block: 689 cycles/op encrypt, 689 cycles/op decrypt (AVX2 path).
 #   689 cycles / 3 GHz = 0.23 us  -> 0.25 us per side with AES-NI (models A, B).

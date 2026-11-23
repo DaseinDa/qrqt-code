@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Summarize the five full measurement campaigns (x86_turbo_default_run1..5):
    median over campaigns of the per-campaign p50 (C harness), with the spread of the five medians,
-   for every (implementation, algorithm, operation); AES-128-GCM per side for the 1-byte QRQT message;
+   for every (implementation, algorithm, operation); the symmetric cipher of the protocol per side for the 1-byte
+   QRQT message (AES-256-GCM since 2026-11-23, see AEAD_ALG; AES-128-GCM before, still listed in SUMMARY_r1.md);
    derived T_KEM = encaps + decaps, T_fixed^meas and d_max^meas at T_coh^B = 1 ms and 10 ms.
    Writes results/summary_r1.csv, results/summary_r1_derived.csv and results/SUMMARY_r1.md.
    Run: python summarize_campaigns_r1.py
@@ -71,11 +72,18 @@ def dmax(tcoh_us, tfixed_us, f=1.0):
     return d if d > 0 else float("nan")
 
 derived = []
+# The symmetric cipher of the protocol: AES-256-GCM since 2026-11-23 (Supplementary Note 4 of the manuscript), AES-128-GCM
+# before. Both key sizes were timed in the same five campaigns; the other one is listed in SUMMARY_r1.md for comparison.
+AEAD_ALG = "AES-256-GCM"
+AEAD_OTHER = "AES-128-GCM"
 aead = {}
+aead_other = {}
 for impl in ("avx2", "generic"):
-    enc = get(impl, "AES-128-GCM", "aead_encrypt", "1")["p50_median_us"]
-    dec = get(impl, "AES-128-GCM", "aead_decrypt", "1")["p50_median_us"]
+    enc = get(impl, AEAD_ALG, "aead_encrypt", "1")["p50_median_us"]
+    dec = get(impl, AEAD_ALG, "aead_decrypt", "1")["p50_median_us"]
     aead[impl] = (enc, dec)
+    aead_other[impl] = (get(impl, AEAD_OTHER, "aead_encrypt", "1")["p50_median_us"],
+                        get(impl, AEAD_OTHER, "aead_decrypt", "1")["p50_median_us"])
 for alg in CT:
     for impl in ("avx2", "generic"):
         e = get(impl, alg, "encaps"); d = get(impl, alg, "decaps"); kg = get(impl, alg, "keygen")
@@ -92,7 +100,7 @@ for alg in CT:
             "T_KEM_us": round(tkem, 3), "T_KEM_spread_us": "%.3f-%.3f" % (tkem_lo, tkem_hi),
             "encaps_decaps_combined_p50_us": round(ed, 3) if ed == ed else "",
             "ciphertext_B": CT[alg], "T_ser_us": round(t_ser_us(CT[alg]), 3),
-            "AEAD_enc_us": round(aead[impl][0], 3), "AEAD_dec_us": round(aead[impl][1], 3),
+            "AEAD_algorithm": AEAD_ALG, "AEAD_enc_us": round(aead[impl][0], 3), "AEAD_dec_us": round(aead[impl][1], 3),
             "T_fixed_us": round(tfixed, 3),
             "dmax_1ms_hard_km": round(dmax(1000, tfixed), 2) if dmax(1000, tfixed) == dmax(1000, tfixed) else "infeasible",
             "dmax_1ms_F090_km": round(dmax(1000, tfixed, LN125), 2) if dmax(1000, tfixed, LN125) == dmax(1000, tfixed, LN125) else "infeasible",
@@ -113,10 +121,14 @@ md.append("Host: %s; %s; gcc 13.3.0; OpenSSL 3.0.13; liboqs 0.16.0 (commit 5a1a8
           "Pinned with taskset -c 2 chrt -f 50 inside WSL2; CPU frequency not controlled (default Windows power plan, turbo on). "
           "Per campaign: n = 1e5 reps (ops <= 100 us), 2e4 (100 us-1 ms), 5e3 (> 1 ms), warm-up 1000/100; per-sample clock_gettime(CLOCK_MONOTONIC_RAW); timer overhead %.3f us (p50). "
           "Reported: median over the five campaigns of the per-campaign p50, with the min-max of the five p50s as the spread.\n" % (meta[3].split(":")[-1].strip(), meta[2], timer))
-md.append("## AES-128-GCM, 1-byte payload (12-byte nonce, 16-byte tag), fresh init/update/final per call, us per side\n")
+md.append("## %s (the cipher of the protocol; these values enter T_fixed below), 1-byte payload (12-byte nonce, 16-byte tag), fresh init/update/final per call, us per side\n" % AEAD_ALG)
 md.append("| build | encrypt p50 | decrypt p50 |\n|---|---|---|")
 for impl in ("avx2", "generic"):
     md.append("| %s | %.3f | %.3f |" % (impl, aead[impl][0], aead[impl][1]))
+md.append("\n%s, same message and method, for comparison (the cipher of the manuscript before 2026-11-23; not used below)\n" % AEAD_OTHER)
+md.append("| build | encrypt p50 | decrypt p50 |\n|---|---|---|")
+for impl in ("avx2", "generic"):
+    md.append("| %s | %.3f | %.3f |" % (impl, aead_other[impl][0], aead_other[impl][1]))
 md.append("\n(The public-benchmark tables assume 0.25 us per side; measured here about 0.5 us per side with OpenSSL EVP and a full context set-up per call.)\n")
 md.append("## KEM latencies (us), median of five campaign p50 values; T_KEM = encaps + decaps; derived T_fixed and d_max use the Table 1 model (0.1 us local, measured AEAD per side, serialization of |C1| + 29 B at 1 Gb/s)\n")
 md.append("| algorithm | build | keygen | encaps | decaps | T_KEM (spread) | |C1| B | T_ser | T_fixed | d_max 1 ms hard | d_max 1 ms F*=0.90 | d_max 10 ms hard | d_max 10 ms F*=0.90 | T_B,min(F*) at d=0 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
