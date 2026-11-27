@@ -37,12 +37,12 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 V_FIBER_KM_PER_US = 0.2        # v_fiber = 2e5 km/s = 0.2 km/us (5 us/km), as in the paper (R1, Methods)
 T_LOCAL_US = 0.1               # local operations (Bell prep + gates + BSM + Pauli correction), paper Methods: 0.13 us rounded to 0.1 us
 F_CLASSICAL = 2.0 / 3.0        # measure-and-prepare limit for a qubit
-F_HARD_CUTOFF = 0.5 * (1.0 + math.exp(-1.0))   # fidelity at tau_m = T_coh under F(t) = (1+e^{-t/T_coh})/2 -> 0.6839
+F_HARD_CUTOFF = 0.5 * (1.0 + math.exp(-1.0))   # fidelity at tau_0 + tau_m = T_coh under F(t) = (1+e^{-t/T_coh})/2 -> 0.6839
 
 # Memory decay model used in R2 (Eq. fswap): F(t) = (1 + e^{-t/T_coh})/2
-# Inverting F(tau_m) >= F*  ->  tau_m <= T_coh ln(1/(2F*-1))
+# Inverting F(tau_0 + tau_m) >= F*  ->  tau_0 + tau_m <= T_coh ln(1/(2F*-1))
 def budget_factor(F_star):
-    """ln(1/(2F*-1)): the fraction of T_coh available for tau_m at fidelity target F*."""
+    """ln(1/(2F*-1)): the fraction of T_coh available for the storage time tau_0 + tau_m at fidelity target F*."""
     return math.log(1.0 / (2.0 * F_star - 1.0))
 
 # ----------------------------------------------------------------------------
@@ -121,8 +121,12 @@ def t_fixed_us(scheme, model_key, schedule, rate_bps):
     raise ValueError(schedule)
 
 
-def d_max_km(T_coh_us, F_key, F_star, t_fixed, n_trips=1):
-    """d_max = v [T_coh ln(1/(2F*-1)) - T_fixed] / n_trips.  n_trips = 2 for a heralded link with source at Alice."""
+N_TRIPS = 2   # since 2026-11-26: heralded pair, Bob's storage holds the herald and the bits, 2d/v
+
+
+def d_max_km(T_coh_us, F_key, F_star, t_fixed, n_trips=N_TRIPS):
+    """d_max = v [T_coh ln(1/(2F*-1)) - T_fixed] / n_trips.  n_trips = 2 (default) for a heralded pair; 1 for a
+    midpoint source with Alice measuring without a herald."""
     budget = T_coh_us if F_key == "hard" else T_coh_us * budget_factor(F_star)
     return V_FIBER_KM_PER_US * (budget - t_fixed) / n_trips
 
@@ -171,13 +175,13 @@ def fmt(d):
 # ----------------------------------------------------------------------------
 md = []
 md.append("# d_max with a fidelity target: headline cases\n")
-md.append("Model: F(t) = (1 + e^{-t/T_coh})/2 (paper Eq. fswap), so tau_m <= T_coh ln(1/(2F*-1)).  "
-          "d_max(F*) = v [T_coh ln(1/(2F*-1)) - T_fixed], v = 0.2 km/us.  "
-          f"'hard' = the paper's cutoff tau_m = T_coh, which corresponds to F* = (1+e^-1)/2 = {F_HARD_CUTOFF:.4f}.  "
+md.append("Model: F(t) = (1 + e^{-t/T_coh})/2 (paper Eq. fswap), so tau_0 + tau_m <= T_coh ln(1/(2F*-1)).  "
+          "d_max(F*) = v [T_coh ln(1/(2F*-1)) - T_fixed] / 2, v = 0.2 km/us.  "
+          f"'hard' = the paper's cutoff tau_0 + tau_m = T_coh, which corresponds to F* = (1+e^-1)/2 = {F_HARD_CUTOFF:.4f}.  "
           "F* = 2/3 (classical measure-and-prepare limit) gives ln 3 = 1.0986, i.e. the paper's hard cutoff is only 10% "
           "stricter than the classical limit (the budget diverges only as F* -> 1/2).  "
-          "Geometry as in the paper: one one-way classical trip d/v on Bob's memory (a heralded link with the "
-          "source at Alice replaces d/v by 2d/v and halves every entry).\n")
+          "Geometry as in the paper since 2026-11-26: a heralded pair, so that Bob's memory holds the qubit for the "
+          "herald and the bits, 2d/v (a midpoint source with Alice measuring without a herald needs d/v and doubles every entry).\n")
 md.append("Budget factors ln(1/(2F*-1)): " + ", ".join(
     f"F*={k}: {1.0 if k=='hard' else budget_factor(v):.4f}" for k, v in F_TARGETS) + "\n")
 
@@ -226,8 +230,8 @@ for model_key, (model_label, kem_fn, t_aead) in LATENCY_MODELS.items():
                 "T_KEM_us": round(kem_fn(s), 3), "T_AEAD_per_side_us": t_aead,
                 "T_ser_C1C2_us": round(t_ser_us(s[3] + C2_BYTES, rate), 4), "T_ser_C2_us": round(t_ser_us(C2_BYTES, rate), 4),
                 "T_fixed_onpath_us": round(tf_on, 4), "T_fixed_precomputed_us": round(tf_pre, 4), "T_fixed_noPQC_us": round(tf_ref, 4),
-                "penalty_onpath_km": round(V_FIBER_KM_PER_US * (tf_on - tf_ref), 4),
-                "penalty_precomputed_km": round(V_FIBER_KM_PER_US * (tf_pre - tf_ref), 4),
+                "penalty_onpath_km": round(V_FIBER_KM_PER_US * (tf_on - tf_ref) / N_TRIPS, 4),
+                "penalty_precomputed_km": round(V_FIBER_KM_PER_US * (tf_pre - tf_ref) / N_TRIPS, 4),
                 "KEM_rounds_per_core_per_s": round(1e6 / kem_fn(s), 1),
                 # share of the budget at T_coh = 1 ms, F* = 0.9 (budget = 223.1 us):
                 "onpath_share_of_budget_1ms_F0.9_pct": round(100 * tf_on / (1e3 * budget_factor(0.9)), 2),
@@ -239,7 +243,7 @@ with open(os.path.join(OUT, "schedules_penalty.csv"), "w", newline="") as f:
     w.writeheader(); w.writerows(pen_rows)
 
 md = ["# On-path vs precomputed KEM: distance penalty relative to the no-PQC reference\n",
-      "penalty = v (T_fixed - T_fixed,noPQC); independent of T_coh and F* (it shifts every d_max curve by a constant).  "
+      "penalty = v (T_fixed - T_fixed,noPQC) / 2 (heralded pair); independent of T_coh and F* (it shifts every d_max curve by a constant).  "
       "T_fixed,on-path = T_loc + T_KEM(encaps+decaps) + 2 T_AEAD + T_ser(C1+C2); "
       "T_fixed,precomputed = T_loc + 2 T_AEAD + T_ser(C2); T_fixed,noPQC = T_loc + T_ser(1 B).  "
       "T_AEAD = 0.25 us/side (AES-NI, 689 cycles at 3 GHz; models A, B) or 1.0 us/side (software AES-GCM assumption; model C).\n"]
@@ -272,8 +276,8 @@ for s in SCHEMES:
         "T_ser_1Gbps_us": round(t_ser_us(total_B, 1e9), 3), "T_ser_10Gbps_us": round(t_ser_us(total_B, 1e10), 3),
         "T_ser_over_T_PQC_table1": round(t_ser_us(total_B, 1e9) / s[4], 2),
         "classical_traffic_Mbps_at_1MHz_pair_rate": round(8 * total_B * 1e6 / 1e6, 1),
-        "dmax_loss_1Gbps_km_vs_no_serialization": round(V_FIBER_KM_PER_US * t_ser_us(total_B, 1e9), 3),
-        "dmax_loss_10Gbps_km_vs_no_serialization": round(V_FIBER_KM_PER_US * t_ser_us(total_B, 1e10), 3),
+        "dmax_loss_1Gbps_km_vs_no_serialization": round(V_FIBER_KM_PER_US * t_ser_us(total_B, 1e9) / N_TRIPS, 3),
+        "dmax_loss_10Gbps_km_vs_no_serialization": round(V_FIBER_KM_PER_US * t_ser_us(total_B, 1e10) / N_TRIPS, 3),
     })
 with open(os.path.join(OUT, "serialization.csv"), "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(ser_rows[0].keys()))
@@ -299,8 +303,8 @@ with open(os.path.join(OUT, "serialization.md"), "w", encoding="utf-8") as f:
 # ----------------------------------------------------------------------------
 T_grid = np.logspace(1, 6, 400)      # 10 us .. 1 s (in us)
 fig_rate = 1e9                        # 1 Gb/s link for the on-path curves
-criteria = [("hard", F_HARD_CUTOFF, "d_max (km), hard cutoff\n(tau_m = T_coh, F = 0.684)"),
-            ("0.9", 0.9, "d_max (km), target F* = 0.9\n(tau_m = 0.223 T_coh)")]
+criteria = [("hard", F_HARD_CUTOFF, "d_max (km), hard cutoff\n(tau_0 + tau_m = T_coh, F = 0.684)"),
+            ("0.9", 0.9, "d_max (km), target F* = 0.9\n(tau_0 + tau_m = 0.223 T_coh)")]
 
 # colors: two hues (family), lightness step + line style for the NIST level
 # Palette validated with the dataviz validator (light surface #fcfcfb): categorical order
@@ -391,8 +395,8 @@ fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, bbox_to_a
            columnspacing=1.6)
 fig.suptitle("Prototype main figure (review B8): d_max vs T_coh for six KEMs, three latency models, two feasibility criteria",
              fontsize=9.5, color=INK, x=0.01, ha="left", y=0.995)
-fig.text(0.01, 0.955, "v_fiber = 2e5 km/s.  tau_m = T_loc + T_KEM + 2 T_AEAD + T_ser(C1+C2, 1 Gb/s) + d/v with one one-way classical trip "
-         "(a heralded link with the source at Alice replaces d/v by 2d/v and halves d_max).\n"
+fig.text(0.01, 0.955, "v_fiber = 2e5 km/s.  tau_0 + tau_m = T_loc + T_KEM + 2 T_AEAD + T_ser(C1+C2, 1 Gb/s) + 2d/v for a heralded pair "
+         "(a midpoint source with Alice measuring without a herald needs d/v and doubles d_max).\n"
          "Trapped-ion (1 h) and rare-earth (6 h) spin coherences lie off-scale to the right; the microwave benchmarks have no optical "
          "interface and would need microwave-optical transduction.",
          fontsize=6.8, color=INK2, va="top", linespacing=1.3)

@@ -3,7 +3,8 @@
    median over campaigns of the per-campaign p50 (C harness), with the spread of the five medians,
    for every (implementation, algorithm, operation); the symmetric cipher of the protocol per side for the 1-byte
    QRQT message (AES-256-GCM since 2026-11-23, see AEAD_ALG; AES-128-GCM before, still listed in SUMMARY_r1.md);
-   derived T_KEM = encaps + decaps, T_fixed^meas and d_max^meas at T_coh^B = 1 ms and 10 ms.
+   derived T_KEM = encaps + decaps, T_fixed^meas and d_max^meas at T_coh^B = 1 ms and 10 ms (heralded pair: Bob stores
+   his qubit for T_fixed + 2d/v, since 2026-11-26).
    Writes results/summary_r1.csv, results/summary_r1_derived.csv and results/SUMMARY_r1.md.
    Run: python summarize_campaigns_r1.py
 """
@@ -56,6 +57,7 @@ def get(impl, alg, op, msg="0"):
 
 # ------------------------------------------------------------ derived quantities (same model as Table 1)
 V_KM_PER_US = 0.2          # 2e5 km/s
+N_TRIPS = 2                # heralded pair: the herald and the bits cross the fiber (2026-11-26)
 T_LOCAL_US = 0.1
 C2_BYTES = 29              # 1-byte payload + 12-byte nonce + 16-byte tag
 LN125 = math.log(1.25)     # ln(1/(2F*-1)) at F* = 0.90
@@ -68,7 +70,7 @@ CT = {  # ciphertext bytes: ML-KEM (FIPS 203); eFrodoKEM = unsalted 2021 spec si
 }
 def t_ser_us(ct): return 8.0 * (ct + C2_BYTES) / 1e3   # at 1 Gb/s, in us
 def dmax(tcoh_us, tfixed_us, f=1.0):
-    d = V_KM_PER_US * (f * tcoh_us - tfixed_us)
+    d = V_KM_PER_US * (f * tcoh_us - tfixed_us) / N_TRIPS
     return d if d > 0 else float("nan")
 
 derived = []
@@ -130,7 +132,7 @@ md.append("| build | encrypt p50 | decrypt p50 |\n|---|---|---|")
 for impl in ("avx2", "generic"):
     md.append("| %s | %.3f | %.3f |" % (impl, aead_other[impl][0], aead_other[impl][1]))
 md.append("\n(The public-benchmark tables assume 0.25 us per side; measured here about 0.5 us per side with OpenSSL EVP and a full context set-up per call.)\n")
-md.append("## KEM latencies (us), median of five campaign p50 values; T_KEM = encaps + decaps; derived T_fixed and d_max use the Table 1 model (0.1 us local, measured AEAD per side, serialization of |C1| + 29 B at 1 Gb/s)\n")
+md.append("## KEM latencies (us), median of five campaign p50 values; T_KEM = encaps + decaps; derived T_fixed and d_max use the Table 1 model (0.1 us local, measured AEAD per side, serialization of |C1| + 29 B at 1 Gb/s; heralded pair, storage T_fixed + 2d/v)\n")
 md.append("| algorithm | build | keygen | encaps | decaps | T_KEM (spread) | |C1| B | T_ser | T_fixed | d_max 1 ms hard | d_max 1 ms F*=0.90 | d_max 10 ms hard | d_max 10 ms F*=0.90 | T_B,min(F*) at d=0 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 for d in derived:
     md.append("| %s | %s | %.2f | %.2f | %.2f | %.2f (%s) | %d | %.2f | %.2f | %s | %s | %s | %s | %.3f ms |" % (

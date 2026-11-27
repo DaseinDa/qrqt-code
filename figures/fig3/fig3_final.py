@@ -9,23 +9,25 @@ Inputs (read-only):
 
 History: variant A (judges' winner) -> judges' edits applied -> user decision: every parameter set gets its own
 colour, identical in every panel, and the figure carries one conventional legend; d_max is shown per criterion
-in two panels (B hard cutoff, C F* = 0.90) with individual curves instead of family bands.
+in two panels (B hard cutoff, C F* = 0.90) with individual curves instead of family bands.  2026-11-26: heralded
+pair, so Bob stores his qubit for tau_0 + tau_m = T_fixed + 2d/v_fiber and every
+distance halves; panel A's distance axis is halved with it (0-125 km), so the curves keep their drawn shape.
 
 FIGURE BRIEF
 Message (one sentence a referee should take away):
-  Under the serial schedule Bob's memory wait is tau_m = T_fixed + d/v_fiber (5 us/km on top of a
-  scheme-dependent intercept); with a 1 ms memory the ML-KEM sets reach 186-193 km under the hard cutoff but
-  only 30-38 km at F* = 0.90, every single-core FrodoKEM set exceeds the 1 ms budget at any distance, and the
+  Under the serial schedule and a heralded pair Bob stores his qubit for tau_0 + tau_m = T_fixed + 2d/v_fiber
+  (10 us/km on top of a scheme-dependent intercept); with a 1 ms memory the ML-KEM sets reach 93-97 km under the
+  hard cutoff but only 15-19 km at F* = 0.90, every single-core FrodoKEM set exceeds the 1 ms budget at any distance, and the
   six d_max(T_coh^B) curves coincide at large lifetimes and separate only at their knees (d_max = 0 feet).
 Reader's first glance should land on:
-  A: the three ML-KEM curves crossing the 1 ms guide near 190 km and the 0.223 ms guide near 35 km, the three
+  A: the three ML-KEM curves crossing the 1 ms guide near 95 km and the 0.223 ms guide near 17 km, the three
      FrodoKEM curves lying entirely above 1 ms.
   B, C: one bundle of curves with six feet on the abscissa (knees), cut by the 1 ms / 10 ms verticals at the
-     labelled ML-KEM-768 dots (190 / 1990 km in B, 35 / 436 km in C).
+     labelled ML-KEM-768 dots (95 / 995 km in B, 17 / 218 km in C).
 Form: line family (A); line families on log-log axes (B, C), identical axes and identical colour key.
-Panels: 3.  A: tau_m vs distance (0-250 km), six sets, fast latencies (single-core AVX2 / AES-NI, 3 GHz,
-  1 Gb/s link).  B: d_max vs T_coh^B (10 us - 100 ms) under the hard cutoff tau_m = T_coh^B.  C: the same at
-  F* = 0.90 (tau_m = 0.223 T_coh^B).  B and C share axes ranges; criterion -> panel (not linestyle).
+Panels: 3.  A: tau_0 + tau_m vs distance (0-125 km), six sets, fast latencies (single-core AVX2 / AES-NI, 3 GHz,
+  1 Gb/s link).  B: d_max vs T_coh^B (10 us - 100 ms) under the hard cutoff tau_0 + tau_m = T_coh^B.  C: the same at
+  F* = 0.90 (tau_0 + tau_m = 0.223 T_coh^B).  B and C share axes ranges; criterion -> panel (not linestyle).
 Encoding table:
   parameter set    -> colour (categorical, fixed order, same in A/B/C) -> 6:
                       ML-KEM-512 #33BBEE, ML-KEM-768 #0072B2, ML-KEM-1024 #AA3377,
@@ -35,7 +37,7 @@ Encoding table:
   linestyle        -> not used (all curves solid, uniform 1.2 pt)
 Curves per panel: 6 (+ the grey reference guide and the dotted/solid reference lifetimes).
 Direct labels or legend?  One figure legend (single row below the panels: six sets + no PQC), nothing covers
-  data; in-panel text is restricted to numbers and regime notes (186-193 km, 30-38 km, 190/1990 km, 35/436 km,
+  data; in-panel text is restricted to numbers and regime notes (93-97 km, 15-19 km, 95/995 km, 17/218 km,
   "hard cutoff", "F* = 0.90: 0.223 ms", the FrodoKEM infeasibility note, the d_max = 0 key).
 Target width: double column, 18.3 cm; height 7.5 cm; axis labels 7.5 pt, ticks 6.5 pt, annotations 7 pt,
   legend 6.5 pt, mathtext sub/superscripts 6.0 pt (>= 6 pt everywhere, verified in the PDF).
@@ -43,15 +45,15 @@ Palette: user-specified six hues (Okabe-Ito + Tol pools) validated together at r
   normal dE >= 15, every CVD type >= 8).
 What could be misread, and how the figure prevents it:
   - "the curve simply stops" at the knee -> triangles in the set's colour mark T_coh^B where d_max = 0, key
-    "d_max = 0" written in B and C; "FrodoKEM: tau_m > 1 ms at all d (infeasible)" written in A.
+    "d_max = 0" written in B and C; "FrodoKEM > 1 ms at all d (infeasible)" written in A.
   - the 10 ms comparison lifetime is off-scale in A -> "10 ms: off scale (see B, C)"; B and C draw the 10 ms
     line and label the ML-KEM-768 values beside the points.
   - the 0.223 ms guide could be read as a second device -> labelled "F* = 0.90: 0.223 ms" (caption: usable
     fraction of 1 ms).
-  - slope vs intercept on a log axis -> the caption gives tau_m = T_fixed + d/v_fiber with the slope 5 us/km
-    (CAPTION_NOTE.md); at this panel width an in-panel "slope 5 us/km" box cannot be placed on the bundle
+  - slope vs intercept on a log axis -> the caption gives tau_0 + tau_m = T_fixed + 2d/v_fiber with the slope 10 us/km
+    (CAPTION_NOTE.md); at this panel width an in-panel "slope 10 us/km" box cannot be placed on the bundle
     without overlapping another label, so the judges' caption option is used.
-  - the three ML-KEM curves nearly coincide for d > 50 km in A -> the knee region (d < 40 km) separates them,
+  - the three ML-KEM curves nearly coincide for d > 25 km in A -> the knee region (d < 20 km) separates them,
     the legend order matches the vertical order at d = 0, the caption says they differ by < 40 us.
   - no-PQC could be read as "equally protected" -> legend entry "no PQC (latency reference)".
 Style self-review against references/anti-patterns.md: 1 (shades of one hue) no - six distinct hues, validated;
@@ -121,7 +123,8 @@ sys.stdout = _Tee(os.path.join(OUT, "audit.txt"))
 # 1. Decided inputs and model
 # ----------------------------------------------------------------------------
 V_KM_PER_US = 0.2                       # v_fiber = 2e5 km/s
-SLOPE_US_PER_KM = 1.0 / V_KM_PER_US     # 5 us/km
+SLOPE_US_PER_KM = 1.0 / V_KM_PER_US     # 5 us/km per crossing of the fiber
+N_TRIPS = 2                             # heralded pair: the herald (tau_0 = d/v) and the bits cross the fiber
 F_STAR = 0.90
 LN_F = math.log(1.0 / (2.0 * F_STAR - 1.0))   # usable fraction of T_coh at F* = 0.90
 assert abs(LN_F - 0.223144) < 1e-6, LN_F
@@ -137,11 +140,11 @@ REP = "ML-KEM-768"
 
 def dmax_km(T_us, t_fixed_us, crit):
     f = 1.0 if crit == "hard" else LN_F
-    return V_KM_PER_US * (f * np.asarray(T_us, float) - t_fixed_us)
+    return V_KM_PER_US * (f * np.asarray(T_us, float) - t_fixed_us) / N_TRIPS
 
 
 def tau_m_us(d_km, t_fixed_us):
-    return t_fixed_us + SLOPE_US_PER_KM * np.asarray(d_km, float)
+    return t_fixed_us + N_TRIPS * SLOPE_US_PER_KM * np.asarray(d_km, float)   # tau_0 + tau_m of a heralded pair
 
 
 # ----------------------------------------------------------------------------
@@ -169,22 +172,22 @@ for (s, T, crit), d_grid in grid.items():
 ml = ["ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"]
 d_hard_1ms = [grid[(s, T_REF_US, "hard")] for s in ml]
 d_f09_1ms = [grid[(s, T_REF_US, "0.9")] for s in ml]
-assert 185.5 <= min(d_hard_1ms) < 186.0 and 193.0 < max(d_hard_1ms) <= 193.5, d_hard_1ms   # "186-193 km"
-assert 30.0 <= min(d_f09_1ms) < 30.5 and 37.5 < max(d_f09_1ms) <= 38.5, d_f09_1ms          # "30-38 km"
-assert abs(grid[(REP, T_REF_US, "hard")] - 190.04) < 0.01 and abs(grid[(REP, T_REF_US, "0.9")] - 34.67) < 0.01
-assert abs(grid[(REP, T_CMP_US, "hard")] - 1990.04) < 0.01 and abs(grid[(REP, T_CMP_US, "0.9")] - 436.33) < 0.01
+assert 92.5 <= min(d_hard_1ms) < 93.0 and 96.5 < max(d_hard_1ms) <= 97.0, d_hard_1ms       # "93-97 km"
+assert 15.0 <= min(d_f09_1ms) < 15.5 and 18.75 < max(d_f09_1ms) <= 19.25, d_f09_1ms        # "15-19 km"
+assert abs(grid[(REP, T_REF_US, "hard")] - 95.02) < 0.01 and abs(grid[(REP, T_REF_US, "0.9")] - 17.335) < 0.01
+assert abs(grid[(REP, T_CMP_US, "hard")] - 995.02) < 0.01 and abs(grid[(REP, T_CMP_US, "0.9")] - 218.165) < 0.01
 for s in ["FrodoKEM-640", "FrodoKEM-976", "FrodoKEM-1344"]:
     assert grid[(s, T_REF_US, "hard")] < 0 and grid[(s, T_REF_US, "0.9")] < 0, s       # infeasible at 1 ms
     assert grid[(s, T_CMP_US, "hard")] > 0                                              # feasible at 10 ms, hard
 d_hard_10ms_all = [grid[(s, T_CMP_US, "hard")] for s in SCHEMES]
-assert 1300 < min(d_hard_10ms_all) < 1310 and 1993 < max(d_hard_10ms_all) < 1994, d_hard_10ms_all
-# slope of tau_m(d) is 5 us/km for every scheme
-assert abs((tau_m_us(250, TF[REP]) - tau_m_us(0, TF[REP])) / 250 - 5.0) < 1e-9
+assert 650 < min(d_hard_10ms_all) < 655 and 996 < max(d_hard_10ms_all) < 997, d_hard_10ms_all
+# slope of tau_0 + tau_m (d) is 10 us/km for every scheme (heralded pair)
+assert abs((tau_m_us(125, TF[REP]) - tau_m_us(0, TF[REP])) / 125 - 10.0) < 1e-9
 # the labels written on the figure, checked against the data (not typed from memory)
-assert "%d" % round(min(d_f09_1ms)) == "30" and "%d" % round(max(d_f09_1ms)) == "38"
-assert "%d" % round(min(d_hard_1ms)) == "186" and "%d" % round(max(d_hard_1ms)) == "193"
-assert "%d" % round(grid[(REP, T_REF_US, "hard")]) == "190" and "%d" % round(grid[(REP, T_REF_US, "0.9")]) == "35"
-assert "%d" % round(grid[(REP, T_CMP_US, "hard")]) == "1990" and "%d" % round(grid[(REP, T_CMP_US, "0.9")]) == "436"
+assert "%d" % round(min(d_f09_1ms)) == "15" and "%d" % round(max(d_f09_1ms)) == "19"
+assert "%d" % round(min(d_hard_1ms)) == "93" and "%d" % round(max(d_hard_1ms)) == "97"
+assert "%d" % round(grid[(REP, T_REF_US, "hard")]) == "95" and "%d" % round(grid[(REP, T_REF_US, "0.9")]) == "17"
+assert "%d" % round(grid[(REP, T_CMP_US, "hard")]) == "995" and "%d" % round(grid[(REP, T_CMP_US, "0.9")]) == "218"
 assert "%.3f" % (LN_F * T_REF_US / 1000.0) == "0.223"
 # knees (d_max = 0) drawn as triangles: T_coh^B = T_fixed (hard) and T_fixed / 0.223 (F* = 0.90)
 KNEE = {(s, "hard"): TF[s] for s in SCHEMES}
@@ -258,48 +261,48 @@ def place_rotated():
 
 
 # ----------------------------------------------------------------------------
-# 4. Panel A: tau_m vs distance, six sets, fast latencies
+# 4. Panel A: tau_0 + tau_m vs distance, six sets, fast latencies
 # ----------------------------------------------------------------------------
-d = np.linspace(0.0, 250.0, 501)
+d = np.linspace(0.0, 125.0, 501)
 for s in SCHEMES:                      # legend order; later sets drawn on top where the ML-KEM curves coincide
     axA.plot(d, tau_m_us(d, TF[s]), color=COL[s], ls="-", lw=LW, label=s, zorder=3)
 axA.set_yscale("log")
-axA.set_xlim(0, 250)
+axA.set_xlim(0, 125)
 axA.set_ylim(20, 9000)
-axA.set_xticks([0, 50, 100, 150, 200, 250])
+axA.set_xticks([0, 25, 50, 75, 100, 125])
 yt = [20, 50, 100, 200, 500, 1000, 2000, 5000]
 axA.yaxis.set_major_locator(FixedLocator(yt))
 axA.yaxis.set_minor_locator(NullLocator())
 axA.yaxis.set_major_formatter(FuncFormatter(lambda v, p: ("%g ms" % (v / 1000)) if v >= 1000 else ("%g µs" % v)))
 axA.set_xlabel("Distance $d$ (km)")
-axA.set_ylabel("Receiver memory wait $\\tau_m$")
+axA.set_ylabel("Receiver storage $\\tau_0+\\tau_m$")
 
 # reference lifetimes (LineCollections, not data curves)
-axA.hlines([T_REF_US, LN_F * T_REF_US], 0, 250, colors=C_GUIDE, lw=0.6, zorder=2)
-axA.text(3, 0.955 * T_REF_US, "hard cutoff", fontsize=ANN, color=C_TXT, ha="left", va="top")   # the line sits on the 1 ms tick
-axA.text(248, 0.94 * LN_F * T_REF_US, "$F$* = 0.90: 0.223 ms", fontsize=ANN, color=C_TXT, ha="right", va="top")
-axA.text(3, 4750, "FrodoKEM: $\\tau_m$ > 1 ms\nat all $d$ (infeasible)", fontsize=ANN, color=C_TXT, ha="left", va="bottom",
+axA.hlines([T_REF_US, LN_F * T_REF_US], 0, 125, colors=C_GUIDE, lw=0.6, zorder=2)
+axA.text(1.5, 0.955 * T_REF_US, "hard cutoff", fontsize=ANN, color=C_TXT, ha="left", va="top")   # the line sits on the 1 ms tick
+axA.text(124, 0.94 * LN_F * T_REF_US, "$F$* = 0.90: 0.223 ms", fontsize=ANN, color=C_TXT, ha="right", va="top")
+axA.text(1.5, 4750, "FrodoKEM > 1 ms\nat all $d$ (infeasible)", fontsize=ANN, color=C_TXT, ha="left", va="bottom",
          linespacing=1.1)
 
 # crossing points of the ML-KEM curves with the two guides (labels + separate leaders)
 for s, dh, df in zip(ml, d_hard_1ms, d_f09_1ms):
     axA.scatter([dh], [T_REF_US], s=9, color=COL[s], zorder=5, lw=0)
     axA.scatter([df], [LN_F * T_REF_US], s=9, color=COL[s], zorder=5, lw=0)
-axA.text(248, 600, "186–193 km", fontsize=ANN, color=C_TXT, ha="right", va="center")     # ML-KEM crossings (dots in the
-axA.text(60, 118, "30–38 km", fontsize=ANN, color=C_TXT, ha="left", va="center")          # three ML-KEM colours)
-axA.add_collection(LineCollection([[(205.0, 685.0), (min(d_hard_1ms) + 1.0, 0.975 * T_REF_US)],
-                                   [(58.0, 121.0), (max(d_f09_1ms) + 0.5, 0.985 * LN_F * T_REF_US)]],
+axA.text(124, 600, "93–97 km", fontsize=ANN, color=C_TXT, ha="right", va="center")     # ML-KEM crossings (dots in the
+axA.text(30, 118, "15–19 km", fontsize=ANN, color=C_TXT, ha="left", va="center")          # three ML-KEM colours)
+axA.add_collection(LineCollection([[(110.0, 685.0), (max(d_hard_1ms) + 0.5, 0.975 * T_REF_US)],
+                                   [(29.0, 121.0), (max(d_f09_1ms) + 0.25, 0.985 * LN_F * T_REF_US)]],
                                   colors=C_TXT, linewidths=LEAD_LW, zorder=4, gid="leader"))
-axA.text(247, 22, "10 ms: off scale (see B, C)", fontsize=ANN, color=C_TXT, ha="right", va="bottom")
-# The equation / "slope 5 us/km" is NOT written in the panel (judges' option 1: caption).  At three panels across
-# 18.3 cm, panel A is 1.45 in wide and a rotated 7 pt "slope 5 us/km" box cannot be placed along the ML-KEM
-# bundle without its box overlapping "hard cutoff" or "186-193 km"; CAPTION_NOTE.md requires the formula.
+axA.text(123.5, 22, "10 ms: off scale (see B, C)", fontsize=ANN, color=C_TXT, ha="right", va="bottom")
+# The equation / "slope 10 us/km" is NOT written in the panel (judges' option 1: caption).  At three panels across
+# 18.3 cm, panel A is 1.45 in wide and a rotated 7 pt "slope 10 us/km" box cannot be placed along the ML-KEM
+# bundle without its box overlapping "hard cutoff" or "93-97 km"; CAPTION_NOTE.md requires the formula.
 
 # ----------------------------------------------------------------------------
 # 5. Panels B (hard cutoff) and C (F* = 0.90): d_max vs T_coh^B, six individual curves + grey reference guide
 # ----------------------------------------------------------------------------
 T = np.logspace(1, 5, 4000)
-FLOOR, TOP = 1.0, 5.0e4      # top leaves room for the vertical "1990 km" label above the bundle
+FLOOR, TOP = 1.0, 5.0e4      # top leaves room for the vertical "995 km" label above the bundle
 
 
 def feas(s, crit):
@@ -343,7 +346,7 @@ def panel_dmax(ax, crit, letter):
 
 ptsB = panel_dmax(axB, "hard", "B")
 ptsC = panel_dmax(axC, "0.9", "C")
-# Point labels: a 7 pt "1990 km" is 1.1 decades wide at this panel width, so no horizontal placement near the
+# Point labels: a 7 pt "995 km" is 0.9 decades wide at this panel width, so no horizontal placement near the
 # dots is free of data.  Each value is written vertically (reading upward) just left of its dotted lifetime line,
 # starting right above the bundle, i.e. directly above its dot; the only dot on that line is the labelled one.
 for ax, crit in ((axB, "hard"), (axC, "0.9")):
@@ -482,13 +485,13 @@ assert not leg_overlap, leg_overlap
 
 with open(os.path.join(OUT, "fig3_final_source_data.csv"), "w", newline="") as f:
     w = csv.writer(f)
-    w.writerow(["# Fig. 3 (final) source data. Panel A: tau_m(d) = T_fixed + d/v, v = 0.2 km/us (2e5 km/s), latency model B_avx2, "
+    w.writerow(["# Fig. 3 (final) source data. Heralded pair. Panel A: tau_0 + tau_m = T_fixed + 2d/v, v = 0.2 km/us (2e5 km/s), latency model B_avx2, "
                 "serial (on-path) schedule, 1 Gb/s link. Panels B (hard cutoff, f = 1) and C (F* = 0.90, f = ln(1/(2F*-1)) = 0.223144): "
-                "d_max = v [f T_coh - T_fixed]; negative = infeasible; knee = T_coh at which d_max = 0 (triangles)."])
+                "d_max = v [f T_coh - T_fixed] / 2; negative = infeasible; knee = T_coh at which d_max = 0 (triangles)."])
     w.writerow(["panel", "quantity", "x", "x_unit", "scheme", "criterion", "T_fixed_us", "value", "value_unit"])
     for s in SCHEMES:
-        for x in np.linspace(0, 250, 51):
-            w.writerow(["A", "tau_m", "%g" % x, "km", s, "", "%.4f" % TF[s], "%.4f" % tau_m_us(x, TF[s]), "us"])
+        for x in np.linspace(0, 125, 51):
+            w.writerow(["A", "tau_0+tau_m", "%g" % x, "km", s, "", "%.4f" % TF[s], "%.4f" % tau_m_us(x, TF[s]), "us"])
     for s in ml:
         w.writerow(["A", "d_max_marked", "%.2f" % grid[(s, T_REF_US, "hard")], "km", s, "hard", "%.4f" % TF[s], "%.1f" % T_REF_US, "us"])
         w.writerow(["A", "d_max_marked", "%.2f" % grid[(s, T_REF_US, "0.9")], "km", s, "0.9", "%.4f" % TF[s], "%.1f" % T_REF_US, "us"])

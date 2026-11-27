@@ -58,3 +58,6 @@ Full campaigns (n = 1e5/2e4/5e3, 10 s speed_kem, five repeats) to be run on an i
 - AES-256-GCM, 1-byte message, median of the five campaign p50 values: 0.486 / 0.484 us (encrypt / decrypt, native build) and 0.487 / 0.494 us (generic build); AES-128-GCM was 0.482 / 0.478 and 0.500 / 0.497 us.
 - In the manuscript's table of measured latencies (six parameter sets, fast and portable) one printed entry changes: T_fixed of ML-KEM-768, fast, 29.6 -> 29.7 us (29.647 -> 29.657). No distance changes at the printed precision; eFrodoKEM-640-AES stays at 571.5 us and 85.7 km.
 - The cross-check `openssl speed -evp aes-128-gcm` of `run_campaign_r1.sh` was not repeated for the 256-bit key; it was never used in the manuscript.
+
+## Status 2026-11-26
+- The distances derived from the measured latencies are now those of a heralded pair: Bob announces that his photon has been stored, and Alice measures only after this herald has reached her, so Bob stores his qubit for T_fixed + 2d/v instead of T_fixed + d/v (`N_TRIPS = 2` in `summarize_campaigns_r1.py`). Every d_max in `results/summary_r1_derived.csv` and `results/SUMMARY_r1.md` halves, e.g. eFrodoKEM-640-AES (fast build) at 1 ms under the hard cutoff, 85.7 -> 42.8 km. The measured latencies, T_fixed and T_B,min(F*) at d = 0 are unchanged; `results/summary_r1.csv` is byte-identical.

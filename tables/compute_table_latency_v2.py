@@ -31,14 +31,14 @@ Assumptions (stated as such in the captions):
     manuscript specified AES-128-GCM until 2026-11-23, with the same assumed value (see timing/timing_model.py);
   * local operations after storage start (basis change, Bell measurement, Pauli correction) 0.1 us;
     pair preparation precedes the time origin of tau_m (storage start) and is not part of T_fixed;
-  * v_fiber = 2e5 km/s = 0.2 km/us; one-way geometry d/v on Bob's memory with an already established shared pair,
-    prior storage age tau_0 = 0.
+  * v_fiber = 2e5 km/s = 0.2 km/us; heralded pair (since 2026-11-26): Bob's herald reaches Alice after d/v, so the
+    prior storage age is tau_0 = d/v and Bob stores his qubit for tau_0 + tau_m = T_fixed + 2d/v (N_TRIPS = 2).
 Criteria:
-  * hard cutoff (named baseline, main-text Eq. max_distance): d_max = (T_coh^B - T_fixed) v_fiber,
+  * hard cutoff (named baseline, main-text Eq. max_distance): d_max = (T_coh^B - T_fixed) v_fiber / 2,
     "infeasible" when T_fixed >= T_coh^B; T^B_min(hard) = T_fixed at d -> 0.
   * fidelity target F* = 0.90 (main-text Eq. dmax_fstar / tbmin): with L = ln(1/(2F*-1)) = ln 1.25,
-    d_max(F*) = v_fiber (T_coh^B L - T_fixed), "infeasible" when negative;  T^B_min(F*) = tau_m / L,
-    tabulated at d -> 0 (tau_m = T_fixed); each km adds (1/v_fiber)/L = 22.4 us.
+    d_max(F*) = v_fiber (T_coh^B L - T_fixed) / 2, "infeasible" when negative;  T^B_min(F*) = (tau_0 + tau_m) / L,
+    tabulated at d -> 0 (tau_0 + tau_m = T_fixed); each km adds (2/v_fiber)/L = 44.8 us.
 Schedules:
   * serial (baseline, one KEM per round after the Bell measurement): T_fixed = T_loc + T_KEM + 2 T_AEAD + T_ser(C1 + C2)
   * precomputed-KEM comparison variant (readiness condition: key material ready at both parties before storage
@@ -55,6 +55,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # ---------------------------------------------------------------- inputs
 CLOCK_HZ = 3.0e9           # normalization clock
 V_FIBER_KM_PER_US = 0.2    # 2e5 km/s
+N_TRIPS = 2                # fiber crossings in Bob's storage for a heralded pair: the herald (tau_0 = d/v) and the bits
 LINK_RATE_BPS = 1.0e9      # assumption
 T_LOC_US = 0.1             # local operations after storage start (Methods, SI Note si:latency)
 T_AEAD_US = 0.25           # per side, AES-NI assumption
@@ -62,7 +63,7 @@ C2_BYTES = 1 + 12 + 16     # 2-bit payload byte-aligned + nonce + tag
 T_COH_B_US = (1000.0, 10000.0)   # 1 ms = main reference value; 10 ms = comparison
 F_STAR = 0.90                    # fidelity target of the quality-constrained comparison
 LN_FACTOR = math.log(1.0 / (2.0 * F_STAR - 1.0))   # ln(1.25) = 0.223144
-US_PER_KM_FSTAR = (1.0 / V_FIBER_KM_PER_US) / LN_FACTOR   # 22.41 us of lifetime per km at F*
+US_PER_KM_FSTAR = (N_TRIPS / V_FIBER_KM_PER_US) / LN_FACTOR   # 44.81 us of lifetime per km at F*
 
 # scheme, NIST category, cycles fast (AVX2 / AES-NI), cycles portable (ref C / plain-C SHAKE), ciphertext bytes
 SCHEMES = [
@@ -84,13 +85,14 @@ EXPECTED_US = {
     "FrodoKEM-1344":           (3301, 20359),
 }
 # cross-check 2: independent arithmetic of the review (REVIEW_v2 section 4.3): T_fixed fast (us),
-# d_max(1 ms) fast / portable (km) under the hard cutoff; Kyber768 at F* = 0.90: 34.6695 / 8.7108 km
+# d_max(1 ms) fast / portable (km) under the hard cutoff; Kyber768 at F* = 0.90: 17.33475 / 4.3554 km
+# (the review's one-way values halved for the heralded pair, 2026-11-26)
 REVIEW_CHECK = {
-    "Kyber512 (ML-KEM-512)":   (33.5667, 193.2867, 175.7725),
-    "Kyber768 (ML-KEM-768)":   (49.7960, 190.0408, 164.0821),
-    "Kyber1024 (ML-KEM-1024)": (72.1933, 185.5613, 147.7760),
+    "Kyber512 (ML-KEM-512)":   (33.5667, 96.64335, 87.88625),
+    "Kyber768 (ML-KEM-768)":   (49.7960, 95.0204, 82.04105),
+    "Kyber1024 (ML-KEM-1024)": (72.1933, 92.78065, 73.888),
 }
-REVIEW_CHECK_FSTAR_KYBER768 = (34.6695, 8.7108)
+REVIEW_CHECK_FSTAR_KYBER768 = (17.33475, 4.3554)
 
 
 def us_from_cycles(c):
@@ -102,10 +104,10 @@ def t_ser_us(nbytes):
 
 
 def d_max_km(t_coh_us, t_fixed_us):
-    """Hard cutoff of Eq. max_distance; None = infeasible (T_fixed >= T_coh^B)."""
+    """Hard cutoff of Eq. max_distance for a heralded pair; None = infeasible (T_fixed >= T_coh^B)."""
     if t_fixed_us >= t_coh_us:
         return None
-    return (t_coh_us - t_fixed_us) * V_FIBER_KM_PER_US
+    return (t_coh_us - t_fixed_us) * V_FIBER_KM_PER_US / N_TRIPS
 
 
 def d_max_fstar_km(t_coh_us, t_fixed_us):
@@ -113,7 +115,7 @@ def d_max_fstar_km(t_coh_us, t_fixed_us):
     budget = t_coh_us * LN_FACTOR
     if t_fixed_us >= budget:
         return None
-    return (budget - t_fixed_us) * V_FIBER_KM_PER_US
+    return (budget - t_fixed_us) * V_FIBER_KM_PER_US / N_TRIPS
 
 
 def t_bmin_fstar_us(tau_m_us):
@@ -160,7 +162,7 @@ for name, cat, cyc_fast, cyc_port, ct in SCHEMES:
     r["T_Bmin_F090_serial_portable_us"] = t_bmin_fstar_us(tfix_port)
     r["T_Bmin_F090_precomputed_us"] = t_bmin_fstar_us(tfix_pre)
     # example at d = 100 km (quoted in the text for the representative set)
-    r["T_Bmin_F090_serial_fast_100km_us"] = t_bmin_fstar_us(tfix_fast + 100.0 / V_FIBER_KM_PER_US)
+    r["T_Bmin_F090_serial_fast_100km_us"] = t_bmin_fstar_us(tfix_fast + N_TRIPS * 100.0 / V_FIBER_KM_PER_US)
     rows.append(r)
 
 # no-PQC reference: the two correction bits sent in one plaintext byte, no KEM, no AEAD
@@ -181,14 +183,14 @@ ref["T_Bmin_hard_serial_portable_us"] = tfix_nopqc
 ref["T_Bmin_F090_serial_fast_us"] = t_bmin_fstar_us(tfix_nopqc)
 ref["T_Bmin_F090_serial_portable_us"] = t_bmin_fstar_us(tfix_nopqc)
 ref["T_Bmin_F090_precomputed_us"] = t_bmin_fstar_us(tfix_nopqc)
-ref["T_Bmin_F090_serial_fast_100km_us"] = t_bmin_fstar_us(tfix_nopqc + 100.0 / V_FIBER_KM_PER_US)
+ref["T_Bmin_F090_serial_fast_100km_us"] = t_bmin_fstar_us(tfix_nopqc + N_TRIPS * 100.0 / V_FIBER_KM_PER_US)
 rows.append(ref)
 
 # derived quantities quoted in the text (penalty relative to the no-PQC row; independent of T_coh^B and of F*)
 for r in rows[:-1]:
-    r["penalty_serial_fast_km"] = (r["T_fixed_serial_fast_us"] - tfix_nopqc) * V_FIBER_KM_PER_US
-    r["penalty_serial_portable_km"] = (r["T_fixed_serial_portable_us"] - tfix_nopqc) * V_FIBER_KM_PER_US
-    r["penalty_precomputed_km"] = (r["T_fixed_precomputed_us"] - tfix_nopqc) * V_FIBER_KM_PER_US
+    r["penalty_serial_fast_km"] = (r["T_fixed_serial_fast_us"] - tfix_nopqc) * V_FIBER_KM_PER_US / N_TRIPS
+    r["penalty_serial_portable_km"] = (r["T_fixed_serial_portable_us"] - tfix_nopqc) * V_FIBER_KM_PER_US / N_TRIPS
+    r["penalty_precomputed_km"] = (r["T_fixed_precomputed_us"] - tfix_nopqc) * V_FIBER_KM_PER_US / N_TRIPS
     r["KEM_rounds_per_core_per_s_fast"] = 1e6 / r["T_KEM_fast_us"]
     r["KEM_rounds_per_core_per_s_portable"] = 1e6 / r["T_KEM_portable_us"]
 
@@ -209,9 +211,9 @@ with open(csv_path, "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     w.writerow(["# generated by compute_table_latency_v2.py; cycles normalized to 3 GHz; link 1 Gb/s (assumption);"
                 " T_AEAD 0.25 us/side (AES-NI assumption); T_loc 0.1 us (after storage start); C2 = 29 B;"
-                " v_fiber 0.2 km/us; one-way geometry, shared pair already established, prior storage age 0;"
-                " hard cutoff d_max = (T_coh^B - T_fixed) v_fiber; F* = 0.90: d_max = v_fiber (T_coh^B ln(1/(2F*-1)) - T_fixed),"
-                " T_Bmin = tau_m / ln(1/(2F*-1)) with tau_m = T_fixed (d -> 0) unless stated; empty km = infeasible;"
+                " v_fiber 0.2 km/us; heralded pair, prior storage age tau_0 = d/v, storage tau_0 + tau_m = T_fixed + 2d/v;"
+                " hard cutoff d_max = (T_coh^B - T_fixed) v_fiber / 2; F* = 0.90: d_max = v_fiber (T_coh^B ln(1/(2F*-1)) - T_fixed) / 2,"
+                " T_Bmin = (tau_0 + tau_m) / ln(1/(2F*-1)) with tau_0 + tau_m = T_fixed (d -> 0) unless stated; empty km = infeasible;"
                 " measured values on the authors' hardware are reported separately in Supplementary Table tab:measured_latency (not merged into this table);"
                 " fast = Kyber AVX2 / FrodoKEM-AES AES-NI, portable = Kyber ref C / FrodoKEM-SHAKE plain C"])
     w.writerow(fields)
@@ -291,13 +293,13 @@ lines.append(r"\begin{table*}[htbp]")
 lines.append(
     r"\caption{Memory-limited maximum distance under the serial schedule for the inputs of Table~\ref{tab:pqc_overhead}, "
     r"one row per implementation (fast / portable as defined there; the ML-KEM-512/768/1024 rows use the Kyber512/768/1024 benchmarks). "
-    r"Hard cutoff, the baseline criterion (Eq.~\eqref{eq:max_distance}): $d_{\max} = (T^{B}_{\mathrm{coh}} - T_{\text{fixed}})\,v_{\mathrm{fiber}}$, "
+    r"Hard cutoff, the baseline criterion (Eq.~\eqref{eq:max_distance}): $d_{\max} = (T^{B}_{\mathrm{coh}} - T_{\text{fixed}})\,v_{\mathrm{fiber}}/2$, "
     r"which corresponds to a fidelity of about $0.68$ at the moment of correction. Target fidelity $F^{*} = 0.90$: $d_{\max}(F^{*})$ of "
     r"Eq.~\eqref{eq:dmax_fstar} with $\ln(1/(2F^{*}-1)) = \ln 1.25 \approx 0.223$; ``infeasible'' marks a negative bracket. "
-    r"$T^{B}_{\min}(F^{*}) = T_{\text{fixed}}/\ln 1.25$ (Eq.~\eqref{eq:tbmin} at $\tau_m = T_{\text{fixed}}$) is the lifetime below which "
-    r"the scheme is infeasible at $F^{*} = 0.90$ at any distance; each kilometer of fiber adds $22.4~\mu$s to it. "
+    r"$T^{B}_{\min}(F^{*}) = T_{\text{fixed}}/\ln 1.25$ (Eq.~\eqref{eq:tbmin} at $d\to0$) is the lifetime below which "
+    r"the scheme is infeasible at $F^{*} = 0.90$ at any distance; each kilometer of fiber adds $44.8~\mu$s to it. "
     r"$T^{B}_{\mathrm{coh}} = 1$~ms is the reference value and $10$~ms the comparison value (model parameters, not performance claims); "
-    r"$v_{\mathrm{fiber}} = 2\times10^{5}$~km/s, one-way geometry, shared pair already established, prior storage age zero. "
+    r"$v_{\mathrm{fiber}} = 2\times10^{5}$~km/s; heralded pair, so that Bob stores his qubit for $\tau_0+\tau_m = T_{\text{fixed}}+2d/v_{\mathrm{fiber}}$. "
     r"The no-PQC row is the latency lower-bound reference of Table~\ref{tab:pqc_overhead}. Values computed by "
     r"\texttt{compute\_table\_latency\_v2.py} (\texttt{table\_latency\_v2.csv}).}")
 lines.append(r"\label{tab:dmax_results}")
@@ -355,7 +357,7 @@ if os.path.exists(r1_path):
 
 # ---------------------------------------------------------------- console summary for the text
 print(f"F* = {F_STAR}: ln(1/(2F*-1)) = {LN_FACTOR:.6f}; usable fraction of T_coh^B = {LN_FACTOR*100:.1f} %; "
-      f"lifetime per km at F* = {US_PER_KM_FSTAR:.2f} us/km (hard cutoff: {1/V_FIBER_KM_PER_US:.1f} us/km)")
+      f"lifetime per km at F* = {US_PER_KM_FSTAR:.2f} us/km (hard cutoff: {N_TRIPS/V_FIBER_KM_PER_US:.1f} us/km)")
 print(f"T_fixed precomputed variant (any scheme): {rows[0]['T_fixed_precomputed_us']:.3f} us")
 print(f"T_fixed no-PQC reference: {tfix_nopqc:.3f} us")
 for tcoh in T_COH_B_US:

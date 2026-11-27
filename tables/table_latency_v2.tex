@@ -24,7 +24,7 @@ no PQC (lower-bound ref.) & -- & -- & 0.008 & -- & 0.108 \\
 \end{table*}
 
 \begin{table*}[htbp]
-\caption{Memory-limited maximum distance under the serial schedule for the inputs of Table~\ref{tab:pqc_overhead}, one row per implementation (fast / portable as defined there; the ML-KEM-512/768/1024 rows use the Kyber512/768/1024 benchmarks). Hard cutoff, the baseline criterion (Eq.~\eqref{eq:max_distance}): $d_{\max} = (T^{B}_{\mathrm{coh}} - T_{\text{fixed}})\,v_{\mathrm{fiber}}$, which corresponds to a fidelity of about $0.68$ at the moment of correction. Target fidelity $F^{*} = 0.90$: $d_{\max}(F^{*})$ of Eq.~\eqref{eq:dmax_fstar} with $\ln(1/(2F^{*}-1)) = \ln 1.25 \approx 0.223$; ``infeasible'' marks a negative bracket. $T^{B}_{\min}(F^{*}) = T_{\text{fixed}}/\ln 1.25$ (Eq.~\eqref{eq:tbmin} at $\tau_m = T_{\text{fixed}}$) is the lifetime below which the scheme is infeasible at $F^{*} = 0.90$ at any distance; each kilometer of fiber adds $22.4~\mu$s to it. $T^{B}_{\mathrm{coh}} = 1$~ms is the reference value and $10$~ms the comparison value (model parameters, not performance claims); $v_{\mathrm{fiber}} = 2\times10^{5}$~km/s, one-way geometry, shared pair already established, prior storage age zero. The no-PQC row is the latency lower-bound reference of Table~\ref{tab:pqc_overhead}. Values computed by \texttt{compute\_table\_latency\_v2.py} (\texttt{table\_latency\_v2.csv}).}
+\caption{Memory-limited maximum distance under the serial schedule for the inputs of Table~\ref{tab:pqc_overhead}, one row per implementation (fast / portable as defined there; the ML-KEM-512/768/1024 rows use the Kyber512/768/1024 benchmarks). Hard cutoff, the baseline criterion (Eq.~\eqref{eq:max_distance}): $d_{\max} = (T^{B}_{\mathrm{coh}} - T_{\text{fixed}})\,v_{\mathrm{fiber}}/2$, which corresponds to a fidelity of about $0.68$ at the moment of correction. Target fidelity $F^{*} = 0.90$: $d_{\max}(F^{*})$ of Eq.~\eqref{eq:dmax_fstar} with $\ln(1/(2F^{*}-1)) = \ln 1.25 \approx 0.223$; ``infeasible'' marks a negative bracket. $T^{B}_{\min}(F^{*}) = T_{\text{fixed}}/\ln 1.25$ (Eq.~\eqref{eq:tbmin} at $d\to0$) is the lifetime below which the scheme is infeasible at $F^{*} = 0.90$ at any distance; each kilometer of fiber adds $44.8~\mu$s to it. $T^{B}_{\mathrm{coh}} = 1$~ms is the reference value and $10$~ms the comparison value (model parameters, not performance claims); $v_{\mathrm{fiber}} = 2\times10^{5}$~km/s; heralded pair, so that Bob stores his qubit for $\tau_0+\tau_m = T_{\text{fixed}}+2d/v_{\mathrm{fiber}}$. The no-PQC row is the latency lower-bound reference of Table~\ref{tab:pqc_overhead}. Values computed by \texttt{compute\_table\_latency\_v2.py} (\texttt{table\_latency\_v2.csv}).}
 \label{tab:dmax_results}
 \centering
 \scriptsize
@@ -36,20 +36,20 @@ no PQC (lower-bound ref.) & -- & -- & 0.008 & -- & 0.108 \\
 Scheme & Impl. & hard cutoff & $F^{*}=0.90$ & hard cutoff & $F^{*}=0.90$ & $F^{*}=0.90$ \\
  & & (km) & (km) & (km) & (km) & (ms) \\
 \midrule
-ML-KEM-512 & fast & 193.3 & 37.9 & 1993.3 & 439.6 & 0.15 \\
- & portable & 175.8 & 20.4 & 1975.8 & 422.1 & 0.54 \\
-ML-KEM-768 & fast & 190.0 & 34.7 & 1990.0 & 436.3 & 0.22 \\
- & portable & 164.1 & 8.7 & 1964.1 & 410.4 & 0.80 \\
-ML-KEM-1024 & fast & 185.6 & 30.2 & 1985.6 & 431.8 & 0.32 \\
- & portable & 147.8 & infeasible & 1947.8 & 394.1 & 1.17 \\
-FrodoKEM-640 & fast & infeasible & infeasible & 1772.9 & 219.2 & 5.09 \\
- & portable & infeasible & infeasible & 944.9 & infeasible & 23.64 \\
-FrodoKEM-976 & fast & infeasible & infeasible & 1577.9 & 24.2 & 9.46 \\
+ML-KEM-512 & fast & 96.6 & 19.0 & 996.6 & 219.8 & 0.15 \\
+ & portable & 87.9 & 10.2 & 987.9 & 211.0 & 0.54 \\
+ML-KEM-768 & fast & 95.0 & 17.3 & 995.0 & 218.2 & 0.22 \\
+ & portable & 82.0 & 4.4 & 982.0 & 205.2 & 0.80 \\
+ML-KEM-1024 & fast & 92.8 & 15.1 & 992.8 & 215.9 & 0.32 \\
+ & portable & 73.9 & infeasible & 973.9 & 197.0 & 1.17 \\
+FrodoKEM-640 & fast & infeasible & infeasible & 886.4 & 109.6 & 5.09 \\
+ & portable & infeasible & infeasible & 472.5 & infeasible & 23.64 \\
+FrodoKEM-976 & fast & infeasible & infeasible & 789.0 & 12.1 & 9.46 \\
  & portable & infeasible & infeasible & infeasible & infeasible & 51.47 \\
-FrodoKEM-1344 & fast & infeasible & infeasible & 1305.0 & infeasible & 15.57 \\
+FrodoKEM-1344 & fast & infeasible & infeasible & 652.5 & infeasible & 15.57 \\
  & portable & infeasible & infeasible & infeasible & infeasible & 92.02 \\
 \midrule
-no PQC (ref.) & -- & 200.0 & 44.6 & 2000.0 & 446.3 & 0.0005 \\
+no PQC (ref.) & -- & 100.0 & 22.3 & 1000.0 & 223.1 & 0.0005 \\
 \bottomrule
 \end{tabular}
 \end{table*}
