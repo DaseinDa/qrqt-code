@@ -38,7 +38,7 @@ Encoding table:
 Curves per panel: 6 (+ the grey reference guide and the dotted/solid reference lifetimes).
 Direct labels or legend?  One figure legend (single row below the panels: six sets + no PQC), nothing covers
   data; in-panel text is restricted to numbers and regime notes (93-97 km, 15-19 km, 95/995 km, 17/218 km,
-  "hard cutoff", "F* = 0.90: 0.223 ms", the FrodoKEM infeasibility note, the d_max = 0 key).
+  "hard cutoff", "F* = 0.90: usable 0.223 ms" (two lines), the FrodoKEM infeasibility note, the d_max = 0 key).
 Target width: double column, 18.3 cm; height 7.5 cm; axis labels 7.5 pt, ticks 6.5 pt, annotations 7 pt,
   legend 6.5 pt, mathtext sub/superscripts 6.0 pt (>= 6 pt everywhere, verified in the PDF).
 Palette: user-specified six hues (Okabe-Ito + Tol pools) validated together at run time (must PASS: all pairs
@@ -48,7 +48,7 @@ What could be misread, and how the figure prevents it:
     "d_max = 0" written in B and C; "FrodoKEM > 1 ms at all d (infeasible)" written in A.
   - the 10 ms comparison lifetime is off-scale in A -> "10 ms: off scale (see B, C)"; B and C draw the 10 ms
     line and label the ML-KEM-768 values beside the points.
-  - the 0.223 ms guide could be read as a second device -> labelled "F* = 0.90: 0.223 ms" (caption: usable
+  - the 0.223 ms guide could be read as a second device -> labelled "F* = 0.90: usable 0.223 ms" (caption: usable
     fraction of 1 ms).
   - slope vs intercept on a log axis -> the caption gives tau_0 + tau_m = T_fixed + 2d/v_fiber with the slope 10 us/km
     (CAPTION_NOTE.md); at this panel width an in-panel "slope 10 us/km" box cannot be placed on the bundle
@@ -280,7 +280,7 @@ axA.set_ylabel("Receiver storage $\\tau_0+\\tau_m$")
 # reference lifetimes (LineCollections, not data curves)
 axA.hlines([T_REF_US, LN_F * T_REF_US], 0, 125, colors=C_GUIDE, lw=0.6, zorder=2)
 axA.text(1.5, 0.955 * T_REF_US, "hard cutoff", fontsize=ANN, color=C_TXT, ha="left", va="top")   # the line sits on the 1 ms tick
-axA.text(124, 0.94 * LN_F * T_REF_US, "$F$* = 0.90: 0.223 ms", fontsize=ANN, color=C_TXT, ha="right", va="top")
+axA.text(124, 1.08 * LN_F * T_REF_US, "$F$* = 0.90:\nusable 0.223 ms", fontsize=ANN, color=C_TXT, ha="right", va="bottom", linespacing=1.1)
 axA.text(1.5, 4750, "FrodoKEM > 1 ms\nat all $d$ (infeasible)", fontsize=ANN, color=C_TXT, ha="left", va="bottom",
          linespacing=1.1)
 

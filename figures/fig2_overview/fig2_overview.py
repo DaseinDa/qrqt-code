@@ -294,7 +294,7 @@ axC.text(TF["ML-KEM-768"] / 2, 1.3, r"49.8 $\mu$s", fontsize=FA, color=TXT, ha="
 axC.text(4, 0.3, r"0.108 $\mu$s", fontsize=FA, color=TXT, ha="left", va="bottom")
 axC.vlines(USABLE, -0.45, 1.58, colors=DARK, lw=0.7, linestyles=[(0, (3, 2))], zorder=4)
 axC.vlines(TB_US, -0.45, 1.58, colors=DARK, lw=0.7, zorder=4)
-axC.text(USABLE + 8, 1.62, r"$F^{*}=0.90$: 0.223 ms", fontsize=FA, color=TXT, ha="left", va="bottom")
+axC.text(USABLE - 115, 1.62, r"$F^{*}=0.90$: usable 0.223 ms", fontsize=FA, color=TXT, ha="left", va="bottom")
 axC.text(TB_US - 8, 1.62, r"hard cutoff $T^{B}_{\mathrm{coh}}$ = 1 ms", fontsize=FA, color=TXT, ha="right", va="bottom")
 axC.set_xlim(0, 1060); axC.set_ylim(-0.45, 2.55)
 axC.set_yticks([0, 1]); axC.set_yticklabels(["no PQC", "ML-KEM-768"])

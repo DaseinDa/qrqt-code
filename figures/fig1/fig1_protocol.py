@@ -200,7 +200,7 @@ def draw_protocol(drawing):
     drawing.label(45.2, top, r"$|\psi\rangle$", size=9.8)
     drawing.label(source_x, source_top - 7.1, "pre-shared Bell pair", size=7.4)
     drawing.label(source_x, source_bottom + 9.2,
-                  r"$|\beta_{00}\rangle=(|00\rangle+|11\rangle)/\sqrt{2}$",
+                  r"$|\Phi^{+}\rangle=(|00\rangle+|11\rangle)/\sqrt{2}$",
                   size=8.6)
     drawing.label(162.0, 130.7, "Bell measurement", size=7.6)
     drawing.label(216.5, top + 7.8, r"$M_2$", size=8.6, color=CLASSICAL)

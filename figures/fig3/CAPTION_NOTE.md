@@ -34,7 +34,7 @@ the caption need not repeat the entries, but must say that colours are the same 
 
 2. **Panel A.**  tau_0 + tau_m versus distance (0–125 km) for the six sets.  Horizontal guides: 1 ms = T_coh^B hard
    cutoff (tau_0 + tau_m = T_coh^B, label "hard cutoff"); 0.223 ms = usable fraction of a 1 ms memory at
-   F* = 0.90, i.e. tau_0 + tau_m <= T_coh^B ln(1/(2F* - 1)) = 0.223 T_coh^B (label "F* = 0.90: 0.223 ms").
+   F* = 0.90, i.e. tau_0 + tau_m <= T_coh^B ln(1/(2F* - 1)) = 0.223 T_coh^B (label "F* = 0.90: usable 0.223 ms", on two lines).
    Dots in the three ML-KEM colours mark the crossings: d_max = 96.6 / 95.0 / 92.8 km
    (512/768/1024) under the hard cutoff, written "93–97 km", and 19.0 / 17.3 / 15.1 km at
    F* = 0.90, written **"15–19 km"** (the labels no longer carry the prefix "ML-KEM:", the caption must
