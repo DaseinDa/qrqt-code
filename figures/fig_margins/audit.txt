@@ -1,0 +1,17 @@
+verified 36 plotted points against the cost model
+checked the values quoted in the paper
+palette validation (OKLab dE x100):
+  ok   min pair dE =  15.5  (need >= 15)  ('#0072B2', '#555555')
+  ok   min pair dE =   9.6  (need >= 8)  ('#0072B2', '#CC79A7')
+  ok   min pair dE =  14.5  (need >= 8)  ('#0072B2', '#555555')
+  ok   min pair dE =  13.9  (need >= 8)  ('#0072B2', '#555555')
+  ok   #0072B2  L=0.53
+  ok   #CC79A7  L=0.68
+  ok   #555555  L=0.45
+  => PASS
+scifig audit:
+  OK   figure width 17.9 cm (target 17.9)
+  OK   all 23 text items >= 6 pt (smallest 6.3 pt)
+  OK   no overlapping text boxes
+  => 0 FAIL, 0 WARN
+saved <local path>\figures\fig_margins\fig_margins.pdf, <local path>\figures\fig_margins\fig_margins.png  (17.9 x 6.5 cm)

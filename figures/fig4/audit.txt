@@ -1,0 +1,15 @@
+palette validation (OKLab dE x100):
+  ok   min pair dE =  18.7  (need >= 15)  ('#0072B2', '#009E73')
+  ok   min pair dE =  13.0  (need >= 8)  ('#D55E00', '#009E73')
+  ok   min pair dE =  11.0  (need >= 8)  ('#D55E00', '#009E73')
+  ok   min pair dE =   8.6  (need >= 8)  ('#0072B2', '#009E73')
+  ok   #0072B2  L=0.53
+  ok   #D55E00  L=0.62
+  ok   #009E73  L=0.62
+  => PASS
+scifig audit:
+  OK   figure width 17.9 cm (target 17.9)
+  OK   all 37 text items >= 6 pt (smallest 6.5 pt)
+  OK   no overlapping text boxes
+  => 0 FAIL, 0 WARN
+saved <local path>\figures\fig4\fig4_attack.pdf, <local path>\figures\fig4\fig4_attack.png  (17.9 x 6.5 cm)

@@ -1,0 +1,31 @@
+<local path>\figures\fig2_overview\fig2_overview.py:540: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.canvas.draw()
+<local path>\tools\scifig.py:273: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.canvas.draw()
+<local path>\tools\scifig.py:152: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(p, dpi=dpi, bbox_inches="tight", pad_inches=0.02)
+palette validation (OKLab dE x100):
+  ok   min pair dE =  18.7  (need >= 15)  ('#0072B2', '#009E73')
+  ok   min pair dE =  12.5  (need >= 8)  ('#009E73', '#B5B5B5')
+  ok   min pair dE =  11.0  (need >= 8)  ('#D55E00', '#009E73')
+  ok   min pair dE =   8.6  (need >= 8)  ('#0072B2', '#009E73')
+  ok   #0072B2  L=0.53
+  ok   #D55E00  L=0.62
+  ok   #009E73  L=0.62
+  ok   #B5B5B5  L=0.77
+  => PASS
+Fbar_K at gamma = 0.3: {'0': 0.5, '1': 0.6167, '2': 0.6394, '12': 0.8956}
+key of the sketches: from 8.53 to 17.28 cm (last sketch ends at 17.28)
+scifig audit:
+  WARN axes[5]: no x label (ok only if shared with a labelled panel)
+  WARN axes[5]: no y label (ok only if shared with a labelled panel)
+  OK   figure width 17.9 cm (target 17.9)
+  OK   all 115 text items >= 6 pt (smallest 6.0 pt)
+  OK   no overlapping text boxes
+  OK   axes[1]: 4 curves
+  OK   axes[1]: 2 colours, min dE normal 25.8 (>=15), min dE CVD 11.0 (>=8)
+  OK   axes[4]: 2 curves
+  OK   axes[5]: 2 curves
+  => 0 FAIL, 2 WARN
+saved <local path>\figures\fig2_overview\fig2_overview.pdf, <local path>\figures\fig2_overview\fig2_overview.png  (17.9 x 13.9 cm)
+saved <local path>\figures\fig2_overview\fig2_overview.pdf

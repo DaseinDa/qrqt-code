@@ -13,13 +13,17 @@ from any working directory. Nothing writes outside the repository.
 
 | folder | contents |
 |---|---|
-| `figures/fig2/` | build scripts of the Fig. 2 overview diagram, unchanged since the first release of this repository |
+| `figures/fig1/` | `fig1_protocol.py` -> Fig. 1 (`fig1_protocol.pdf/.png`), `audit.txt` |
+| `figures/fig2_overview/` | `fig2_overview.py` -> Fig. 2 (`fig2_overview.pdf/.png`), `audit.txt` |
+| `figures/fig2/` | build scripts of the Fig. 2 of the first release, superseded by `figures/fig2_overview/` |
 | `figures/fig3/` | `fig3_final.py` -> Fig. 3 (`fig3_final.pdf/.png`), Source Data `fig3_final_source_data.csv`, `audit.txt`, `CAPTION_NOTE.md` |
+| `figures/fig4/` | `fig4_attack.py` -> Fig. 4 (`fig4_attack.pdf/.png`), `audit.txt` |
 | `figures/fig5/` | `fig5_final.py` -> Fig. 5, Source Data `fig5_final_curves_linear.csv`, `fig5_final_curves_log.csv` |
-| `figures/fig6/` | `fig6_final.py` -> Fig. 6, Source Data `fig6_final_panelA.csv`, `fig6_final_panelB.csv` (`README.md` = caption note) |
-| `figures/fig7/` | `fig7_final.py` -> Fig. 7 and the single-panel SM versions `fig7_panelA..D.pdf/.png`, Source Data `fig7_final_source_data.csv` |
+| `figures/fig_margins/` | `fig_margins.py` -> Fig. 6 (`fig_margins.pdf/.png`), Source Data `fig_margins_source_data.csv`, `audit.txt` |
+| `figures/fig6/` | `fig6_final.py` -> Fig. 7 (named after its earlier number), Source Data `fig6_final_panelA.csv`, `fig6_final_panelB.csv` (`README.md` = caption note) |
+| `figures/fig7/` | `fig7_final.py` -> Fig. 8 (named after its earlier number) and the single-panel SM versions `fig7_panelA..D.pdf/.png`, Source Data `fig7_final_source_data.csv` |
 | `figures/figS1S2/` | `figS1_final.py`, `figS2_final.py` -> Supplementary Figs. S1 (Pade comparison) and S2 (attack time) and their `*_source_data.csv` |
-| `figures/tikz/` | TikZ sources of Fig. 1 (`fig1_qrqt_standalone.tex`) and Fig. 4 (`fig4_swap_standalone.tex`) |
+| `figures/tikz/` | TikZ sources of the earlier versions of Fig. 1 (`fig1_qrqt_standalone.tex`) and Fig. 4 (`fig4_swap_standalone.tex`) |
 | `tables/` | `compute_table_latency_v2.py` -> Tables 1 and 2 as `table_latency_v2.csv` (machine-readable) and `table_latency_v2.tex` |
 | `holevo/` | `holevo_correct.py` (closed forms + 3-qubit density-matrix simulation), `verify_holevo.py`, `r3r4_check.py`, `make_figures.py`, their outputs |
 | `security/` | `compute_security.py` -> `design_rule_table.md` (design-rule margins) and `fig5a_deltaP.csv` (input of Fig. 5); `si_design_rule_margins.py` (SM margin table + cross-check) |
@@ -40,24 +44,28 @@ into `sys.path` right before `import scifig`; if you move a script, edit that on
 
 ## Regenerate the figures
 
-Each command regenerates the figure, its Source Data CSV and (for Figs. 3 and 7) `audit.txt`
-next to the script. Figs. 5, 6, S1 and S2 print their audit to stdout; redirect it to keep it.
+Each command regenerates the figure, its Source Data CSV and (for Figs. 3 and 8) `audit.txt`
+next to the script. Figs. 1, 2, 4, 5, 6, 7, S1 and S2 print their audit to stdout; redirect it to keep it.
 Regenerated CSV and PNG files are byte-identical to the committed ones; the PDFs differ only in
 the embedded `/CreationDate`. Every script asserts its plotted values against the closed forms
-(and, for Figs. 6 and 7, against the density-matrix simulation in `holevo/holevo_correct.py`)
+(and, for Figs. 7 and 8, against the density-matrix simulation in `holevo/holevo_correct.py`)
 and stops with an `AssertionError` if a check fails.
 
 ```bash
+python figures/fig1/fig1_protocol.py > figures/fig1/audit.txt   # schematic, no input  (~2 s)
+python figures/fig2_overview/fig2_overview.py > figures/fig2_overview/audit.txt   # schematic and closed forms (~5 s)
+python figures/fig4/fig4_attack.py > figures/fig4/audit.txt     # schematic, no input  (~2 s)
 python figures/fig3/fig3_final.py                        # reads timing/*.csv                     (~2 s)
 python figures/fig5/fig5_final.py   > figures/fig5/audit.txt       # reads security/fig5a_deltaP.csv   (~15 s)
+python figures/fig_margins/fig_margins.py > figures/fig_margins/audit.txt   # cost model, exponents of security/si_design_rule_margins.py (~3 s)
 python figures/fig6/fig6_final.py   > figures/fig6/audit.txt       # imports holevo/holevo_correct.py  (~1 s)
 python figures/fig7/fig7_final.py                        # imports holevo_correct.py, cross-checks against holevo/fig7_*_prototype.csv (~15 s)
 python figures/figS1S2/figS1_final.py > figures/figS1S2/audit_S1.txt
 python figures/figS1S2/figS2_final.py > figures/figS1S2/audit_S2.txt
 ```
 
-Figs. 1 and 4 are TikZ: `pdflatex fig1_qrqt_standalone.tex` and `pdflatex fig4_swap_standalone.tex`
-in `figures/tikz/` (needs `tikz`, `newtxtext`, `newtxmath`).
+The earlier TikZ versions of Figs. 1 and 4 build with `pdflatex fig1_qrqt_standalone.tex` and
+`pdflatex fig4_swap_standalone.tex` in `figures/tikz/` (needs `tikz`, `newtxtext`, `newtxmath`).
 
 ## Regenerate the tables
 

@@ -1,0 +1,17 @@
+palette validation (OKLab dE x100):
+  ok   min pair dE =  15.5  (need >= 15)  ('#0072B2', '#555555')
+  ok   min pair dE =  15.7  (need >= 8)  ('#0072B2', '#555555')
+  ok   min pair dE =  14.5  (need >= 8)  ('#0072B2', '#555555')
+  ok   min pair dE =  13.9  (need >= 8)  ('#0072B2', '#555555')
+  ok   #B5B5B5  L=0.77
+  ok   #DCE9F5  L=0.93
+  ok   #0072B2  L=0.53
+  ok   #222222  L=0.25
+  ok   #555555  L=0.45
+  => PASS
+scifig audit:
+  OK   figure width 17.9 cm (target 17.9)
+  OK   all 19 text items >= 6 pt (smallest 7.0 pt)
+  OK   no overlapping text boxes
+  => 0 FAIL, 0 WARN
+saved <local path>\figures\fig1\fig1_protocol.pdf, <local path>\figures\fig1\fig1_protocol.png  (17.9 x 5.2 cm)
